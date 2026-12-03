@@ -97,8 +97,9 @@ function put_(cache, key, value) {
   if (text.length < 90000) cache.put(key, text, CACHE_SEC);
 }
 
-// 편집기에서 직접 실행해 키와 연결을 확인하는 함수(실행 → test_). 로그에 첫 책 제목이 나오면 성공.
-function test_() {
+// 편집기에서 직접 실행해 키와 연결을 확인하는 함수(실행할 함수에서 testSearch 선택). 로그에 첫 책 제목이 나오면 성공.
+// 이름이 밑줄(_)로 끝나는 함수는 실행 목록에 나오지 않으므로, 이 함수만 밑줄 없이 이름을 지었다.
+function testSearch() {
   var items = search_('어린 왕자');
   Logger.log(items.length + '권 · ' + (items[0] ? items[0].title : '결과 없음'));
 }
