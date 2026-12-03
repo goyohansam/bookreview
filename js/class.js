@@ -66,7 +66,7 @@ MODALS.book = m => {
       </div>
     </div>
     ${pub.length ? `<h3>친구들의 감상문</h3>${pub.map(x => `<button class="news-row" data-act="feedOf" data-id="${m.id}" data-no="${x.no}">
-      <b>${esc(Q.shortName(x.no))}</b><span class="ell">${x.rec.spoiler && x.no !== me ? '결말이 들어 있는 글이에요' : esc(x.rec.review.slice(0, 60))}</span></button>`).join('')}` : ''}
+      <b>${esc(Q.shortName(x.no))}</b><span class="ell">${esc(x.rec.review.slice(0, 60))}</span></button>`).join('')}` : ''}
     ${me ? `<div class="row8 end">
       ${!mine ? `<button class="btn white" data-act="wantBook" data-id="${m.id}">${icon('heart')} 읽고 싶어요</button>` : ''}
       <button class="btn primary" data-act="recBook" data-id="${m.id}">${icon('pencil')} ${mine ? '내 기록 고치기' : '이 책 기록하기'}</button></div>` : ''}
@@ -112,21 +112,18 @@ VIEWS.recs = () => {
 
 // ───────── 함께 읽는 감상문 ─────────
 
-const fkey = (no, id) => `${no}/${id}`;
 const reacted = (no, id) => Q.cheersOf(no, id).length + Q.commentsOf(no, id).length;
 
 export function reviewCard(no, r, viewer) {
-  const b = Q.book(r.bookId), mt = meta(b), key = fkey(no, r.bookId), own = no === viewer;
+  const b = Q.book(r.bookId), mt = meta(b), own = no === viewer;
   const t = L.tplOf(Q.cfg(), r.tpl), cheers = Q.cheersOf(no, r.bookId), comments = Q.commentsOf(no, r.bookId);
   const my = cheers.find(c => c.from === viewer);
-  const hidden = r.spoiler && !own && viewer !== 'T' && !S.open[key];
   return `<article class="card fd">
     <header class="fd-head"><button class="plain" data-act="bookView" data-id="${r.bookId}" aria-label="책 정보 보기">${cover(b, 'sm')}</button>
       <div class="grow"><h2>${esc(mt.title)}</h2>
         <p class="muted"><b>${esc(Q.label(no))}</b> · ${esc(t ? t.name : '감상문')} · ${fmtDay(r.finishedOn)} ${stars(r.rating)}</p></div>
-      ${r.spoiler ? '<span class="pill warn">결말 포함</span>' : ''}${r.vis === 'teacher' ? '<span class="pill">선생님만 보기</span>' : ''}</header>
-    ${hidden ? `<button class="reveal" data-act="reveal" data-key="${key}">결말이 들어 있는 글이에요. 눌러서 펼치기</button>`
-      : `<div class="review-text">${nl2br(r.review)}</div>${r.quote ? `<blockquote class="quote-in">${nl2br(r.quote)}</blockquote>` : ''}`}
+      ${r.vis === 'teacher' ? '<span class="pill">선생님만 보기</span>' : ''}</header>
+    <div class="review-text">${nl2br(r.review)}</div>${r.quote ? `<blockquote class="quote-in">${nl2br(r.quote)}</blockquote>` : ''}
     <div class="stickers" role="group" aria-label="칭찬 스티커">${STICKERS.map((name, i) => {
       const n = cheers.filter(c => c.s === i).length, on = my && my.s === i;
       return `<button class="stk s${i} ${on ? 'on' : ''}" data-act="cheer" data-no="${no}" data-id="${r.bookId}" data-s="${i}" aria-pressed="${!!on}" ${own || viewer === 'T' ? 'disabled' : ''}>${esc(name)}${n ? ` <b>${n}</b>` : ''}</button>`;
@@ -162,7 +159,6 @@ VIEWS.feed = () => {
   </main>`;
 };
 CH.feedF = el => { S.feed[el.dataset.k] = el.value; render(true); };
-ACT.reveal = el => { S.open[el.dataset.key] = true; render(true); };
 
 ACT.cheer = async el => {
   const owner = Number(el.dataset.no), id = el.dataset.id, s = Number(el.dataset.s);

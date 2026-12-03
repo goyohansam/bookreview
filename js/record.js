@@ -8,7 +8,7 @@ import { REC_LEVELS, COVER_COLORS, COVER_ICONS } from './seed.js';
 
 const blank = () => ({
   status: 'done', startedOn: '', finishedOn: L.todayKey(), rating: 0, genre: '', pages: '',
-  recLevel: '', recFor: '', recText: '', tpl: 'one', review: '', quote: '', spoiler: false, vis: 'class'
+  recLevel: '', recFor: '', recText: '', tpl: 'one', review: '', quote: '', vis: 'class'
 });
 const draftKey = () => `forest_draft_${S.me}`;
 const saveDraft = () => {
@@ -208,12 +208,9 @@ function reviewStep(d) {
       <span class="count-line" data-count="review"></span></label>
     <label class="lab">책 속 한 문장 <span class="muted">(${t.id === 'sentence' ? '옮겨 적고 싶은 문장을 한두 문장만' : '쓰고 싶을 때만, 한두 문장만'})</span>
       <textarea class="field" rows="2" maxlength="150" data-in="d" data-k="quote">${esc(r.quote)}</textarea></label>
-    <div class="two">
-      <div class="lab">누가 볼 수 있나요?<div class="chips">
+    <div class="lab">누가 볼 수 있나요?<div class="chips">
         <button class="chip-btn sm ${r.vis !== 'teacher' ? 'on' : ''}" data-act="dSet" data-k="vis" data-v="class" aria-pressed="${r.vis !== 'teacher'}">친구들과 함께 보기</button>
         <button class="chip-btn sm ${r.vis === 'teacher' ? 'on' : ''}" data-act="dSet" data-k="vis" data-v="teacher" aria-pressed="${r.vis === 'teacher'}">선생님만 보기</button></div></div>
-      <label class="check"><input type="checkbox" ${r.spoiler ? 'checked' : ''} data-ch="d" data-k="spoiler"> 결말이 드러나는 글이에요</label>
-    </div>
     <div class="row8 end"><button class="btn white" data-act="recBack">앞으로</button><button class="btn primary" data-act="recSave">저장</button></div>`;
 }
 
@@ -229,7 +226,7 @@ ACT.recSave = async () => {
     status: r.status, startedOn: r.startedOn || (r.status === 'reading' ? L.todayKey() : ''), finishedOn: r.status === 'done' ? r.finishedOn : '',
     rating: Number(r.rating) || 0, genre: r.genre || '', pages: Math.max(0, Math.min(5000, Number(r.pages) || 0)),
     recLevel: r.recLevel || '', recFor: (r.recFor || '').trim(), recText: (r.recText || '').trim(),
-    tpl: r.tpl, review: (r.review || '').trim(), quote: (r.quote || '').trim(), spoiler: !!r.spoiler, vis: r.vis === 'teacher' ? 'teacher' : 'class'
+    tpl: r.tpl, review: (r.review || '').trim(), quote: (r.quote || '').trim(), vis: r.vis === 'teacher' ? 'teacher' : 'class'
   };
   if (r.viaRec) patch.viaRec = r.viaRec;
   if (r.onbookId) patch.onbookId = r.onbookId;

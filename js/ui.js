@@ -8,7 +8,6 @@ export const S = {
   classSort: 'recent', // 우리 반 책장 정렬
   classGenre: '',
   feed: { book: '', who: '', tpl: '' }, // 함께 읽는 감상문 고르기
-  open: {},            // 펼친 결말 포함 글
   d: null,             // 쓰는 중인 독서 기록
   ob: { id: null, sess: null }, // 온책읽기 화면
   t: { tab: 'check', sec: 'roster', obView: null, hideNames: false, showAll: false },

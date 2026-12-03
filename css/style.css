@@ -259,7 +259,6 @@ button.bk:active .cv { transform: translateY(2px); }
 .for { font-size: 18px; } .say { background: var(--lemon); border-radius: 16px; padding: 10px 14px; }
 .fd { display: flex; flex-direction: column; gap: 12px; }
 .fd-head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.reveal { min-height: 64px; border: 2px dashed var(--line-d); border-radius: 18px; background: #fff; color: var(--sub); font-size: 18px; }
 .stickers { display: flex; gap: 8px; flex-wrap: wrap; }
 .stk { min-height: 48px; padding: 0 16px; border: 2px solid transparent; border-radius: 24px; font-size: 18px; white-space: nowrap; }
 .stk.on { border-color: var(--ink); font-weight: 700; }
