@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 보드게임 탐험대와 책숲이 같은 Firebase 프로젝트를 쓴다. 이 파일은 두 앱의 규칙을 합친 것이다.
+    // 앱을 거쳐 익명 로그인한 기기만 읽고 쓸 수 있다.
+    // 핀번호와 선생님 인증번호는 화면을 가리는 수준이므로, 민감한 정보는 저장하지 않는다.
+
+    // ── 보드게임 탐험대 (app/students 명단은 책숲도 함께 쓴다)
+    match /app/{docId} {
+      allow read, write: if request.auth != null;
+    }
+    match /reviews/{reviewId} {
+      allow read, write: if request.auth != null;
+    }
+    match /pledges/{pledgeId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // ── 책숲
+    match /forest/{docId} {
+      allow read, write: if request.auth != null;
+    }
+    match /forest_shelf/{docId} {
+      allow read, write: if request.auth != null;
+    }
+    match /forest_social/{docId} {
+      allow read, write: if request.auth != null;
+    }
+    match /forest_onbook/{docId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
