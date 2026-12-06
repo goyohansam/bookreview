@@ -181,6 +181,26 @@ ACT.yearOk = async () => {
   await D.startYear(y); closeModal(); toast(`${y}학년도를 시작했어요`);
 };
 
+ACT.resetAsk = () => openModal({ type: 'resetAsk', text: '' });
+IN.resetAsk = el => { if (S.modal) S.modal.text = el.value; };
+MODALS.resetAsk = m => `<div class="sheet narrow" role="dialog" aria-label="기록 모두 지우기">
+  <h2>${Q.cfg().year}학년도 기록 모두 지우기</h2>
+  <p><b>지워지는 것:</b> 모든 학생의 독서 기록과 감상문, 칭찬과 댓글, 온책읽기와 회차 기록, 이달의 도전 표시</p>
+  <p><b>남는 것:</b> 학생 명단과 핀번호, 설정(감상문 양식·학급 목표·댓글 약속 등), 학급 문고</p>
+  <p class="note warn">지운 기록은 되돌릴 수 없어요. 남겨 둘 기록이 있으면 먼저 '모든 독서 기록 내려받기'를 해 주세요.</p>
+  <label class="lab"><span>확인을 위해 아래 칸에 <b>초기화</b>라고 써 주세요</span>
+    <input class="field center" value="${esc(m.text)}" data-in="resetAsk" data-enter="resetOk" autocomplete="off" aria-label="초기화라고 입력"></label>
+  <div class="row8"><button class="btn white" data-act="closeModal">취소</button><button class="btn primary" data-act="resetOk">모두 지우기</button></div></div>`;
+ACT.resetOk = async () => {
+  const m = S.modal;
+  if ((m.text || '').trim() !== '초기화') return toast("칸에 '초기화'라고 써 주세요");
+  if (m.busy) return;
+  m.busy = true;
+  try { await D.resetYear(); } catch (e) { m.busy = false; throw e; }
+  Object.keys(localStorage).filter(k => k.startsWith('forest_draft_')).forEach(k => localStorage.removeItem(k));
+  closeModal(); toast('기록을 모두 지웠어요. 빈 책장으로 다시 시작해요');
+};
+
 ACT.exportCsv = () => {
   const name = { want: '읽고 싶은 책', reading: '읽는 중', paused: '잠시 덮어둠', done: '다 읽음' };
   const rows = [['번호', '이름', '책 제목', '지은이', '분야', '상태', '다 읽은 날', '별점', '쪽수', '추천', '이런 친구에게', '추천 한마디', '양식', '감상문', '책 속 한 문장', '공개 범위', '도장', '온책읽기']];
@@ -253,6 +273,8 @@ const SEC = {
       <div class="row8 fit"><button class="btn white sm" data-act="yearAsk">새 학년도 시작</button></div></section>
     <section class="card col"><h3>내보내기</h3><p class="muted">학교생활기록부 작성과 학부모 상담에 참고할 수 있어요.</p>
       <div class="row8 fit"><button class="btn white sm" data-act="exportCsv">모든 독서 기록 내려받기(CSV)</button><button class="btn white sm" data-act="yearPrint">${icon('print', 20)} 나의 독서 한 해 인쇄</button></div></section>
+    <section class="card col"><h3>기록 모두 지우기</h3><p class="muted">시험 삼아 넣은 기록을 지우고 빈 책장으로 다시 시작할 때 써요. 이번 학년도(${c.year})의 독서 기록, 칭찬과 댓글, 온책읽기가 지워지고 명단과 설정은 남습니다.</p>
+      <div class="row8 fit"><button class="btn white sm" data-act="resetAsk">기록 모두 지우기</button></div></section>
     <section class="card col"><h3>그 밖</h3>
       <label class="lab inline">기록이 뜸한 친구로 보는 기준(일) <input class="field sm pin" type="number" min="3" max="120" value="${c.slowDays}" data-ch="cfg" data-p="slowDays" data-type="n"></label>
       <label class="lab inline">선생님 인증번호 <input class="field sm pin wide-pin" value="${esc(c.teacherCode)}" maxlength="12" data-ch="cfg" data-p="teacherCode"></label>

@@ -167,5 +167,20 @@ export const tStamp = (no, bookId) => tRec(no, bookId, (r, now) => {
 });
 export const tNote = (no, bookId, text) => tRec(no, bookId, (r, now) => { r.tNote = text; r.tSeen = true; r.tAt = now; r.tKind = 'note'; });
 
+/**
+ * 이번 학년도의 기록을 모두 지운다(되돌릴 수 없다).
+ * 지우는 것: 모든 학생의 책장(독서 기록·감상문·이달의 도전), 칭찬과 댓글, 온책읽기와 그 회차 기록.
+ * 남기는 것: 학생 명단과 핀번호, 설정(양식·학급 목표·댓글 약속 등), 학급 문고와 책 목록, 지난 학년도 기록.
+ */
+export async function resetYear() {
+  const year = state.cfg.year;
+  await Promise.all([
+    ...Object.keys(state.shelves).map(no => A.setDoc(shelfPath(no), newShelf(Number(no)))),
+    ...Object.keys(state.social).map(no => A.setDoc(socialPath(no), newSocial(Number(no)))),
+    ...Object.keys(state.entries).map(id => A.setDoc(`forest_onbook/${id}`, { year, id, e: {} }))
+  ]);
+  await updateOnbooks((list, d) => { d.list = list.filter(o => o.year !== year); });
+}
+
 // 새 학년도를 시작한다. 지난 기록은 지우지 않고 그 학년도 이름으로 남는다.
 export const startYear = year => updateCfg(c => { c.year = Number(year); c.award = { from: '', to: '' }; });

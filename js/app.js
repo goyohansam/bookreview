@@ -49,7 +49,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // 글을 쓰는 창은 데이터가 바뀌어도 다시 그리지 않는다(쓰던 글이 흔들리지 않게).
-const WRITING = new Set(['rec', 'comment', 'pin', 'gate', 'tAsk', 'pick', 'yearAsk', 'celebrate']);
+const WRITING = new Set(['rec', 'comment', 'pin', 'gate', 'tAsk', 'pick', 'yearAsk', 'resetAsk', 'celebrate']);
 function onData() {
   if (S.me && S.view !== 'teacher') {
     const s = student(S.me);
